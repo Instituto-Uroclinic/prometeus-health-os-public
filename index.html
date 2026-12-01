@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROMETEUS HEALTH OS</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0a0f19; color: #f8fafc; margin: 0; padding: 16px; }
+  .card { background: #121927; border: 1px solid #1e293b; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h1 { font-size: 18px; color: #00d2b8; margin: 0 0 8px 0; }
+  label { display: block; font-size: 11px; color: #94a3b8; margin: 8px 0 4px; text-transform: uppercase; }
+  input, textarea { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px; border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+  button { background: linear-gradient(135deg, #00d2b8, #0284c7); color: #041014; font-weight: 700; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; margin-top: 12px; }
+  #salida { white-space: pre-wrap; background: #0f172a; padding: 12px; border-radius: 8px; font-size: 12px; max-height: 500px; overflow-y: auto; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>PROMETEUS HEALTH OS</h1>
+  <div style="color:#00d2b8;font-size:12px">UroClinic — Torreón</div>
+</div>
+<div class="card">
+  <label>Nombre del paciente</label>
+  <input id="nombre" placeholder="Nombre completo">
+  <label>Motivo de consulta</label>
+  <input id="motivo" placeholder="Ej: nicturia, chorro débil">
+  <label>IPSS</label>
+  <input id="ipss" placeholder="Ej: 14 / 35 — Moderada">
+  <button onclick="analizar()">Generar plan y formatos</button>
+</div>
+<div class="card">
+  <div id="salida">Presiona el botón para generar el plan (EAU + AUA + CENETEC) y los formatos.</div>
+</div>
+<script>
+async function analizar() {
+  const nombre = document.getElementById('nombre').value || 'PACIENTE';
+  const motivo = document.getElementById('motivo').value || '';
+  const ipss = document.getElementById('ipss').value || '';
+  const prompt = `Paciente: ${nombre}. Motivo: ${motivo}. Tests: IPSS: ${ipss}`;
+  document.getElementById('salida').textContent = 'Generando...';
+  try {
+    const res = await fetch('/api/ia', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, modelo: 'gemma3:4b', motor: 'BrainOmega', rol: 'medico' })
+    });
+    const data = await res.json();
+    document.getElementById('salida').textContent = data.respuesta || 'Sin respuesta';
+  } catch (e) {
+    document.getElementById('salida').textContent = 'Error: ' + e.message;
+  }
+}
+</script>
+</body>
+</html>
